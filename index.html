@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8">
+  <title>Animazione Scroll WebP</title>
+
+  <!-- CSS -->
+  <style>
+    body {
+      margin: 0;
+      height: 800vh; /* pagina lunga per scroll */
+      background: #000000;
+    }
+    #animFrame {
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: 100vw;
+      max-height: 100vh;
+      object-fit: contain;
+    }
+  </style>
+
+  <!-- GSAP locale -->
+  <script src="gsap.min.js"></script>
+<script src="ScrollTrigger.min.js"></script>
+</head>
+<body>
+
+  <!-- Immagine animata -->
+  <img id="animFrame" src="web_frames/img0001.webp" alt="frame">
+
+  <!-- Script animazione -->
+  <script>
+    gsap.registerPlugin(ScrollTrigger);
+
+    const frameCount = 400;
+    const img = document.getElementById("animFrame");
+
+    function currentFrame(index) {
+      return `web_frames/img${String(index).padStart(4,'0')}.webp`;
+    }
+
+    // Cache dei frame precaricati
+    const cache = {};
+    for (let i = 1; i <= 10; i++) {
+      const pre = new Image();
+      pre.src = currentFrame(i);
+      cache[i] = pre;
+    }
+
+    const obj = { frame: 1 };
+    let frameToShow = 1;
+
+    // Animazione frame con scroll
+    gsap.to(obj, {
+      frame: frameCount,
+      snap: "frame",
+      ease: "none",
+    scrollTrigger: {
+  trigger: document.body,
+  start: "top top",
+  end: "bottom bottom",
+  scrub: 2.5
+},
+      onUpdate: () => {
+        frameToShow = Math.floor(obj.frame);
+
+        // Precarica ±10 frame intorno a quello corrente
+       for (let i = frameToShow - 30; i <= frameToShow + 30; i++) {
+  if (i >= 1 && i <= frameCount && !cache[i]) {
+    const pre = new Image();
+    pre.src = currentFrame(i);
+    cache[i] = pre;
+  }
+}
+
+      }
+    });
+
+    // Aggiornamento continuo immagine
+    function updateImage() {
+      img.src = currentFrame(frameToShow);
+      requestAnimationFrame(updateImage);
+    }
+    updateImage();
+  </script>
+
+</body>
+</html>
